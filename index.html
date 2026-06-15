@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carl Gonzales — Audio Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0e;
+    --bg2: #0d1018;
+    --bg3: #111520;
+    --surface: #161b27;
+    --border: #1e2535;
+    --accent: #e8ff47;
+    --accent2: #ff4757;
+    --accent3: #4fc3f7;
+    --text: #e8eaf0;
+    --text-muted: #6b7591;
+    --text-dim: #3d4560;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(8,10,14,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: var(--bg) !important;
+    padding: 10px 22px;
+    font-family: var(--font-mono) !important;
+    font-size: 11px !important;
+    letter-spacing: 2px !important;
+    text-transform: uppercase !important;
+    text-decoration: none;
+    transition: opacity 0.2s !important;
+  }
+
+  .nav-cta:hover { opacity: 0.85; color: var(--bg) !important; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+    background-size: 80px 80px;
+    background-position: center;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    bottom: -100px; left: 200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(79,195,247,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(88px, 14vw, 190px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 0;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.35s forwards;
+  }
+
+  .hero-title .name-accent { color: var(--accent); }
+
+  .hero-subtitle-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.55s forwards;
+  }
+
+  .hero-tagline {
+    font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 600;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.35;
+  }
+
+  .hero-tagline strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 16px 32px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 400;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    padding: 16px 32px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* ─── SERVICE TICKER ─── */
+  .ticker-wrap {
+    background: var(--accent);
+    overflow: hidden;
+    padding: 14px 0;
+    white-space: nowrap;
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    animation: ticker 22s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--bg);
+    padding: 0 48px;
+  }
+
+  .ticker-sep {
+    color: rgba(8,10,14,0.35);
+    padding: 0 8px;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section {
+    padding: 120px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-headline {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 7vw, 96px);
+    line-height: 0.95;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  /* ─── INTRO / WHAT I DO ─── */
+  #intro {
+    padding-top: 100px;
+    padding-bottom: 100px;
+    border-top: 1px solid var(--border);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .intro-text p {
+    font-size: 19px;
+    line-height: 1.75;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .intro-text p strong {
+    color: var(--text);
+  }
+
+  .intro-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    padding: 36px 32px;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+
+  .stat-card:hover { border-color: var(--accent); }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 64px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* ─── SERVICES ─── */
+  #services {
+    background: var(--bg2);
+    max-width: 100%;
+    padding: 120px 48px;
+  }
+
+  #services > .inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .services-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: end;
+    margin-bottom: 80px;
+  }
+
+  .services-header p {
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .service-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .service-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 56px 48px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .service-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-num {
+    font-family: var(--font-display);
+    font-size: 120px;
+    line-height: 1;
+    color: var(--text-dim);
+    position: absolute;
+    top: 24px; right: 32px;
+    pointer-events: none;
+    transition: color 0.3s;
+  }
+
+  .service-card:hover .service-num { color: rgba(232,255,71,0.07); }
+
+  .service-icon {
+    font-size: 32px;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .service-card h3 {
+    font-family: var(--font-display);
+    font-size: 42px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+
+  .service-card p {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.75;
+    margin-bottom: 32px;
+  }
+
+  .service-includes {
+    list-style: none;
+    margin-bottom: 40px;
+  }
+
+  .service-includes li {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .service-includes li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .btn-service {
+    display: inline-block;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 13px 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-service:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /* ─── PRESETS STORE ─── */
+  #presets {
+    max-width: 100%;
+    padding: 120px 48px;
+    background: var(--bg);
+  }
+
+  #presets > .inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .presets-header {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 80px;
+    align-items: end;
+    margin-bottom: 72px;
+  }
+
+  .presets-header p {
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .preset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+  }
+
+  .preset-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+  }
+
+  .preset-visual {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .preset-visual.ndsp { background: linear-gradient(135deg, #0d1a2e 0%, #152640 100%); }
+  .preset-visual.helix { background: linear-gradient(135deg, #1a0d1a 0%, #2a1230 100%); }
+  .preset-visual.bundle { background: linear-gradient(135deg, #0d1a0d 0%, #122318 100%); }
+
+  .preset-visual-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(232,255,71,0.08) 0%, transparent 70%);
+  }
+
+  .preset-body {
+    padding: 28px 28px 32px;
+  }
+
+  .preset-platform {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .preset-card h4 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .preset-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  .preset-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preset-price {
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: var(--accent);
+  }
+
+  .btn-buy {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 10px 22px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.2s;
+    display: inline-block;
+  }
+
+  .btn-buy:hover { opacity: 0.8; }
+
+  .presets-note {
+    margin-top: 40px;
+    padding: 24px 32px;
+    background: var(--surface);
+    border-left: 2px solid var(--accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+
+  /* ─── ABOUT ─── */
+  #about {
+    background: var(--bg2);
+    max-width: 100%;
+    padding: 120px 48px;
+  }
+
+  #about > .inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-img-frame {
+    width: 100%;
+    aspect-ratio: 4/5;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-img-placeholder {
+    font-size: 100px;
+    opacity: 0.15;
+  }
+
+  .about-img-frame::after {
+    content: 'CARL GONZALES';
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    font-family: var(--font-display);
+    font-size: 48px;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+
+  .about-corner-tag {
+    position: absolute;
+    top: -16px; right: -16px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+  }
+
+  .about-text .section-label { margin-bottom: 24px; }
+
+  .about-text h2 {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 5vw, 72px);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 32px;
+  }
+
+  .about-text p {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+  }
+
+  .about-text p strong { color: var(--text); }
+
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .about-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    transition: all 0.2s;
+  }
+
+  .about-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    max-width: 100%;
+    padding: 120px 48px;
+    background: var(--bg);
+  }
+
+  #contact > .inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 100px;
+    align-items: start;
+  }
+
+  .contact-left h2 {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 6vw, 88px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  .contact-left p {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 40px;
+  }
+
+  .contact-info {
+    list-style: none;
+  }
+
+  .contact-info li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-info .ci-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .contact-info .ci-value {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .contact-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 48px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 18px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 120px; }
+
+  .form-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7591' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+  }
+
+  .form-group select option { background: var(--surface); }
+
+  .btn-submit {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 18px 32px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn-submit:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 24px;
+    letter-spacing: 4px;
+    color: var(--text);
+  }
+
+  .footer-logo span { color: var(--accent); }
+
+  .footer-copy {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ─── DIVIDER SECTION ─── */
+  .full-bleed-quote {
+    background: var(--accent);
+    padding: 64px 48px;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .full-bleed-quote p {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--bg);
+    line-height: 1.1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .full-bleed-quote p em {
+    font-style: normal;
+    opacity: 0.4;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── WAVEFORM DECORATION ─── */
+  .waveform-dec {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 32px;
+  }
+
+  .waveform-dec .bar {
+    width: 3px;
+    background: var(--accent);
+    border-radius: 1px;
+    animation: wave 1.2s ease-in-out infinite;
+  }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.4); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 0 24px 64px; }
+    .hero-subtitle-row { flex-direction: column; align-items: flex-start; gap: 32px; }
+    section { padding: 80px 24px; }
+    #services, #presets, #about, #contact { padding: 80px 24px; }
+    .intro-grid, .services-header, .presets-header, #about > .inner, #contact > .inner { grid-template-columns: 1fr; gap: 48px; }
+    .service-cards, .preset-grid { grid-template-columns: 1fr; }
+    .intro-stats { gap: 2px; }
+    footer { flex-direction: column; gap: 24px; text-align: center; }
+    .form-row { grid-template-columns: 1fr; }
+    .contact-form { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════ NAV ════════════════════════════════ -->
+<nav>
+  <a href="#" class="nav-logo">CARL<span>.</span>GONZALES</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#presets">Presets</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact" class="nav-cta">Get a Quote</a></li>
+  </ul>
+</nav>
+
+<!-- ════════════════════════════════ HERO ════════════════════════════════ -->
+<section id="hero" style="padding: 0 48px 80px; max-width: 100%;">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <p class="hero-eyebrow">Audio Engineering · Mixing · Sound Design</p>
+  <h1 class="hero-title">
+    Carl<br><span class="name-accent">Gonzales</span>
+  </h1>
+  <div class="hero-subtitle-row">
+    <p class="hero-tagline">
+      <strong>Your sound, elevated.</strong><br>
+      Professional mix engineering, podcast production,<br>and tone presets built for the modern musician.
+    </p>
+    <div class="hero-ctas">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#presets" class="btn-ghost">Browse Presets</a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ TICKER ════════════════════════════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ticker-item">Mix Engineering <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Podcast Editing <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Neural DSP Presets <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Line 6 Helix Tones <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Professional Audio <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Mix Engineering <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Podcast Editing <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Neural DSP Presets <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Line 6 Helix Tones <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Professional Audio <span class="ticker-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ INTRO ════════════════════════════════ -->
+<div id="intro">
+  <div class="intro-grid fade-in">
+    <div class="intro-text">
+      <div class="section-label">What I Do</div>
+      <div class="waveform-dec">
+        <div class="bar" style="height:16px; animation-delay:0s"></div>
+        <div class="bar" style="height:28px; animation-delay:0.1s"></div>
+        <div class="bar" style="height:42px; animation-delay:0.2s"></div>
+        <div class="bar" style="height:20px; animation-delay:0.3s"></div>
+        <div class="bar" style="height:36px; animation-delay:0.4s"></div>
+        <div class="bar" style="height:14px; animation-delay:0.5s"></div>
+        <div class="bar" style="height:30px; animation-delay:0.6s"></div>
+        <div class="bar" style="height:46px; animation-delay:0.7s"></div>
+        <div class="bar" style="height:22px; animation-delay:0.8s"></div>
+        <div class="bar" style="height:34px; animation-delay:0.9s"></div>
+        <div class="bar" style="height:18px; animation-delay:0.15s"></div>
+        <div class="bar" style="height:40px; animation-delay:0.25s"></div>
+      </div>
+      <p>I'm an audio engineer, editor, and sound designer with a singular obsession: <strong>making your project sound exactly how it deserves to.</strong></p>
+      <p>Whether you're an artist shopping your next single, a podcaster trying to sound like a pro, or a guitarist hunting for that perfect amp tone — I've built a suite of services designed to deliver <strong>professional-grade audio without the major-label budget.</strong></p>
+      <p>Every mix, every edit, every preset is crafted with the same attention to detail and creative intent I'd want for my own music.</p>
+    </div>
+    <div class="intro-stats">
+      <div class="stat-card">
+        <div class="stat-number">100+</div>
+        <div class="stat-label">Mixes Delivered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">48h</div>
+        <div class="stat-label">Avg Turnaround</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Core Services</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Revisions Policy</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ SERVICES ════════════════════════════════ -->
+<div id="services">
+  <div class="inner">
+    <div class="services-header fade-in">
+      <div>
+        <div class="section-label">Services</div>
+        <h2 class="section-headline">What I<br>Offer</h2>
+      </div>
+      <p>Two dedicated audio services built for creators who take their sound seriously. Each project gets my full attention from first file to final delivery — no templates, no shortcuts.</p>
+    </div>
+
+    <div class="service-cards fade-in">
+
+      <!-- Mix Engineering -->
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <span class="service-icon">🎚</span>
+        <h3>Mix<br>Engineering</h3>
+        <p>You wrote the song. You tracked it. Now let's make it hit. I'll sculpt your raw multi-track session into a polished, radio-ready mix — punchy, balanced, and true to your artistic vision. Whether you're going for warm and organic or loud and aggressive, I work in your sonic language.</p>
+        <ul class="service-includes">
+          <li>Full multi-track mix (up to 48 tracks)</li>
+          <li>EQ, compression, saturation & dynamics</li>
+          <li>Reverb, delay & spatial treatment</li>
+          <li>Stem exports available on request</li>
+          <li>Up to 3 free revisions included</li>
+          <li>Delivered in 24-bit WAV + MP3</li>
+        </ul>
+        <a href="#contact" class="btn-service">Get a Mix Quote →</a>
+      </div>
+
+      <!-- Podcast Editing -->
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <span class="service-icon">🎙</span>
+        <h3>Podcast<br>Editing</h3>
+        <p>Your audience shouldn't have to fight through background noise, awkward silences, or mouth sounds to enjoy your content. I handle the full editing workflow so you can stay focused on creating — delivering clean, professional-sounding episodes your listeners will keep coming back for.</p>
+        <ul class="service-includes">
+          <li>Noise removal & audio cleanup</li>
+          <li>Silence trimming & pacing edits</li>
+          <li>EQ & compression for voice clarity</li>
+          <li>Music intro/outro integration</li>
+          <li>Chapter markers & show notes prep</li>
+          <li>Delivered in MP3 or WAV</li>
+        </ul>
+        <a href="#contact" class="btn-service">Start a Podcast Project →</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ QUOTE STRIP ════════════════════════════════ -->
+<div class="full-bleed-quote">
+  <p>"The mix is where the music <em>lives or dies.</em>"</p>
+</div>
+
+<!-- ════════════════════════════════ PRESETS ════════════════════════════════ -->
+<div id="presets">
+  <div class="inner">
+    <div class="presets-header fade-in">
+      <div>
+        <div class="section-label">Preset Store</div>
+        <h2 class="section-headline">Guitar<br>Tone<br>Presets</h2>
+      </div>
+      <p>Dial-in tones crafted for Neural DSP and Line 6 Helix — designed by a guitarist who actually plays through them. Stop tweaking endlessly and start playing. Instant download after purchase.</p>
+    </div>
+
+    <div class="preset-grid fade-in">
+
+      <!-- Neural DSP Pack -->
+      <a href="#contact" class="preset-card">
+        <div class="preset-visual ndsp">
+          <div class="preset-visual-glow"></div>
+          <span style="position:relative;z-index:1;">🔊</span>
+        </div>
+        <div class="preset-body">
+          <div class="preset-platform">Neural DSP</div>
+          <h4>High Gain<br>Pack Vol. 1</h4>
+          <p>5 presets engineered for heavy tones with defined low-end, searing mids, and harmonic top-end. Perfect for metalcore, modern metal, and hard rock. Works with Archetype: Gojira, Nolly, and Cory Wong.</p>
+          <div class="preset-footer">
+            <span class="preset-price">$12</span>
+            <span class="btn-buy">Buy Now</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Helix Pack -->
+      <a href="#contact" class="preset-card">
+        <div class="preset-visual helix">
+          <div class="preset-visual-glow" style="background: radial-gradient(circle at center, rgba(255,71,87,0.08) 0%, transparent 70%);"></div>
+          <span style="position:relative;z-index:1;">🎸</span>
+        </div>
+        <div class="preset-body">
+          <div class="preset-platform">Line 6 Helix</div>
+          <h4>Clean &amp;<br>Crunch Pack</h4>
+          <p>6 versatile Helix presets built for live and studio use — warm cleans, crunchy rhythm tones, and a few lead patches with expressive verb and delay routing. Studio-ready out of the box.</p>
+          <div class="preset-footer">
+            <span class="preset-price">$14</span>
+            <span class="btn-buy">Buy Now</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Bundle -->
+      <a href="#contact" class="preset-card">
+        <div class="preset-visual bundle">
+          <div class="preset-visual-glow" style="background: radial-gradient(circle at center, rgba(79,195,247,0.08) 0%, transparent 70%);"></div>
+          <span style="position:relative;z-index:1;">⚡</span>
+        </div>
+        <div class="preset-body">
+          <div class="preset-platform">Bundle — Neural DSP + Helix</div>
+          <h4>Complete<br>Tone Bundle</h4>
+          <p>Get both packs at a discount. 11 total presets spanning Neural DSP and Helix platforms — the full Carl Gonzales tone library in one download. Best value for guitarists using both platforms.</p>
+          <div class="preset-footer">
+            <span class="preset-price">$22</span>
+            <span class="btn-buy">Buy Bundle</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+    <div class="presets-note fade-in">
+      ✦ All presets delivered as instant digital downloads. Compatible plugin versions listed in product docs. Questions? <a href="#contact" style="color: var(--accent); text-decoration: none;">Reach out before you buy.</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ ABOUT ════════════════════════════════ -->
+<div id="about">
+  <div class="inner">
+    <div class="about-visual fade-in">
+      <div class="about-img-frame">
+        <div class="about-img-placeholder">🎛</div>
+        <div class="about-corner-tag">Audio Professional</div>
+      </div>
+    </div>
+    <div class="about-text fade-in">
+      <div class="section-label">About</div>
+      <h2>The Ears<br>Behind<br>The Mix</h2>
+      <p>Hey — I'm <strong>Carl Gonzales</strong>, an audio engineer and musician with a deep passion for sound at every stage of the creative process. I started behind the guitar, eventually moved behind the console, and never looked back.</p>
+      <p>I've spent years developing my ear, refining my process, and working with artists, bands, and creators across genres — from bedroom pop and indie rock to heavy metal and podcast storytelling. <strong>My approach is simple: your vision comes first.</strong> I'm here to serve the music, not my ego.</p>
+      <p>When I'm not mixing, I'm building tone presets, studying production techniques, or playing through a rig I've been tweaking since 3 AM. <strong>Audio isn't just my career — it's my obsession.</strong></p>
+      <div class="about-tags">
+        <span class="about-tag">Mix Engineering</span>
+        <span class="about-tag">Podcast Production</span>
+        <span class="about-tag">Neural DSP</span>
+        <span class="about-tag">Line 6 Helix</span>
+        <span class="about-tag">Guitar</span>
+        <span class="about-tag">DAW: Pro Tools</span>
+        <span class="about-tag">Logic Pro X</span>
+        <span class="about-tag">Reaper</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ CONTACT ════════════════════════════════ -->
+<div id="contact">
+  <div class="inner">
+    <div class="contact-left fade-in">
+      <div class="section-label">Contact</div>
+      <h2>Let's<br>Work<br>Together</h2>
+      <p>Have a project in mind? Fill out the form and I'll get back to you within 24 hours. Whether you need a quote, have questions, or just want to talk tone — my inbox is open.</p>
+      <ul class="contact-info">
+        <li>
+          <span class="ci-label">Email</span>
+          <span class="ci-value">hello@carlgonzales.com</span>
+        </li>
+        <li>
+          <span class="ci-label">Response</span>
+          <span class="ci-value">Within 24 hours</span>
+        </li>
+        <li>
+          <span class="ci-label">Services</span>
+          <span class="ci-value">Mix · Podcast · Presets</span>
+        </li>
+        <li>
+          <span class="ci-label">Social</span>
+          <span class="ci-value">@carlgonzalesaudio</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="contact-form fade-in">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Alex">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Rivera">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@email.com">
+      </div>
+      <div class="form-group">
+        <label>Service Needed</label>
+        <select>
+          <option value="" disabled selected>Select a service...</option>
+          <option>Mix Engineering</option>
+          <option>Podcast Editing</option>
+          <option>Tone Preset Inquiry</option>
+          <option>General Question</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project Details</label>
+        <textarea placeholder="Tell me about your project — genre, track count, turnaround needs, anything relevant..."></textarea>
+      </div>
+      <button type="button" class="btn-submit">Send Inquiry →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ FOOTER ════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">CARL<span>.</span>GONZALES</div>
+  <p class="footer-copy">© 2025 Carl Gonzales Audio · All Rights Reserved</p>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#presets">Presets</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+  // Scroll-triggered fade-ins
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Smooth active nav highlighting
+  const sections = document.querySelectorAll('[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      if (window.scrollY >= section.offsetTop - 100) {
+        current = section.getAttribute('id');
+      }
+    });
+    navLinks.forEach(link => {
+      link.style.color = link.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+    });
+
+    // Nav background on scroll
+    const nav = document.querySelector('nav');
+    nav.style.background = window.scrollY > 60 
+      ? 'rgba(8,10,14,0.97)' 
+      : 'linear-gradient(to bottom, rgba(8,10,14,0.95) 0%, transparent 100%)';
+  });
+
+  // Form submit feedback
+  document.querySelector('.btn-submit').addEventListener('click', function() {
+    const name = document.querySelector('input[type="text"]').value;
+    if (name) {
+      this.textContent = '✓ Message Sent!';
+      this.style.background = '#4fc3f7';
+      setTimeout(() => {
+        this.textContent = 'Send Inquiry →';
+        this.style.background = '';
+      }, 3000);
+    }
+  });
+</script>
+</body>
+</html>
